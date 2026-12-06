@@ -1,0 +1,52 @@
+
+import pandas as pd
+
+# Step 1: Load dataset
+df = pd.read_csv("sales_data.csv")
+
+print("Original Dataset:")
+print(df.head())
+
+# Step 2: Check dataset information
+print("\nDataset Information:")
+print(df.info())
+
+# Step 3: Check missing values
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# Step 4: Remove duplicate rows
+df = df.drop_duplicates()
+
+# Step 5: Clean column names
+df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+
+# Step 6: Remove extra spaces from text columns
+for col in df.select_dtypes(include="object").columns:
+    df[col] = df[col].str.strip()
+
+# Step 7: Handle missing values
+df["customer_name"] = df["customer_name"].fillna("Unknown")
+df["city"] = df["city"].fillna("Unknown")
+df["quantity"] = df["quantity"].fillna(0)
+
+# Step 8: Convert data types
+df["quantity"] = pd.to_numeric(df["quantity"], errors="coerce")
+df["price"] = pd.to_numeric(df["price"], errors="coerce")
+
+# Step 9: Remove rows with invalid prices
+df = df.dropna(subset=["price"])
+
+# Step 10: Create total sales column
+df["total_sales"] = df["quantity"] * df["price"]
+
+# Step 11: Reset index
+df = df.reset_index(drop=True)
+
+# Step 12: Save cleaned dataset
+df.to_csv("cleaned_sales_data.csv", index=False)
+
+print("\nCleaned Dataset:")
+print(df.head())
+
+print("\nData Cleaning Completed Successfully!")
